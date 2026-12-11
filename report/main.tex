@@ -1,0 +1,334 @@
+% COMP6934 Final Report, Team 20
+% Build from this folder:  latexmk -pdf main.tex
+% Figures are read from ../figures/ (made by code/02_make_figures.py).
+% Numbers in the text come from data/processed/ (see the % source: comments).
+
+\documentclass[12pt]{article}
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+\captionsetup{font=small, labelfont=bf, margin=0pt, skip=4pt}
+\setlength{\parskip}{0.45\baselineskip}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt, topsep=2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+
+\begin{document}
+
+% ------------------------------------------------------------ title page --
+\begin{titlepage}
+  \centering
+  \vspace*{5cm}
+  {\LARGE\bfseries One Bike Share, Two Ways of Riding:\\[6pt]
+   How Members and Casual Riders Use Citi Bike\par}
+  \vspace{1.5cm}
+  {\large COMP6934 Introduction to Data Visualization\\Final Report, Team 20\par}
+  \vspace{2cm}
+  {\large
+  \begin{tabular}{ll}
+    Salma Shahzad & 202484260 \\
+    Yi Zhang      & 202580740 \\
+    Labib Islam   & 202580788 \\
+  \end{tabular}\par}
+  \vfill
+  {\large December 2026\par}
+\end{titlepage}
+
+% ---------------------------------------------------------- introduction --
+\section{Introduction}
+
+Citi Bike is the bike share system in New York City. A rider takes a bike
+from one of more than two thousand stations and can return it to any other
+station. Citi Bike shares a record of every trip on its website at
+\url{https://citibikenyc.com/system-data}. There is one set of files for each
+month. Each record tells us the type of bike, which is classic or electric.
+It also gives the start and end time and the start and end station with its
+location. Finally, it says whether the rider was a \emph{member} or a
+\emph{casual} rider. Members pay for a whole year. Casual riders pay for one
+ride or one day.
+
+This data is useful to more people than just the bike share company. The
+company needs to move bikes to the places where people will want them. To do
+this well, it has to know when and where each kind of rider shows up. The
+city also wants to know if people use bike share to get to work or mainly
+for fun. The answer helps decide where new stations and bike lanes should
+go. We chose to compare members and casual riders because it is the only
+fact about the rider that the data gives us. The two passes are also made
+for very different uses.
+
+Our idea at the start was simple. Citi Bike looks like one system, but
+people use it in two ways. Members ride to get to work, and casual riders
+ride for fun. We tested this idea with four questions.
+
+\begin{enumerate}
+  \item \textbf{When} do members and casual riders ride, by hour and by day of the week?
+  \item \textbf{How long} are their trips, and how different are the two groups?
+  \item \textbf{Where} do the two groups start their trips?
+  \item \textbf{How much does the season} change the way each group uses the system?
+\end{enumerate}
+
+% ------------------------------------------------------------------ data --
+\section{Data and cleaning}
+
+We used four months of 2026, one from each season. These are January,
+April, June and September. Together they have 16.04 million trips. We
+cleaned each month on its own using the steps in Table~\ref{tab:cleaning}.
+In total we removed 28,763 trips, which is 0.18\% of the data. This left
+16,015,322 trips. Citi Bike already removes trips shorter than one minute,
+so our lower limit removed almost nothing. We also removed trips longer than
+180 minutes. Most of these are bikes that were not docked properly, not real
+rides. This step removed about 0.1\% of trips.
+% source: data/processed/cleaning_log.csv
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Step & Jan & Apr & Jun & Sep \\
+    \midrule
+    Raw trips                         & 1,816,391 & 3,860,371 & 5,384,468 & 4,982,855 \\
+    Duplicate trip ID                 & 0         & 0         & 0         & 0 \\
+    Started in the previous month     & 266       & 0         & 635       & 549 \\
+    Duration under 1 or over 180 min  & 1,941     & 4,818     & 6,394     & 4,863 \\
+    Missing start coordinates         & 1,329     & 1,927     & 3,136     & 2,905 \\
+    \midrule
+    Trips kept                        & 1,812,855 & 3,853,626 & 5,374,303 & 4,974,538 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Trips removed at each cleaning step, by month.}
+  \label{tab:cleaning}
+\end{table}
+
+June has three times as many trips per day as January. Members also make
+many more trips than casual riders. Because of this, raw counts would mostly
+show size. So we compare months using trips per day. We compare the two
+groups using each group's share of its own trips. For example, a value of
+8\% at 8:00 means that 8\% of that group's trips start in that hour.
+
+% --------------------------------------------------------- scale & season --
+\section{Two groups of very different size}
+
+Figure~\ref{fig:month} sets the scene. Members made 82\% of all trips in
+the four months. They are the larger group in every month. The system grows
+from 58,000 trips a day in January to 179,000 in June. The casual share
+grows too, from 9\% to 20\%. So casual riders are a small group in winter
+but a large one in summer. This means a pattern we see in the whole system
+in summer may partly come from casual riders. For this reason, the rest of
+the report looks at the two groups separately.
+% source: data/processed/monthly_summary.csv
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig1_trips_per_month.pdf}
+  \caption{Average trips per day in each month, split by rider group.
+  Members make most trips in every month. The casual share more than doubles,
+  from 9\% in January to 20\% in June.}
+  \label{fig:month}
+\end{figure}
+
+% ------------------------------------------------------------------ when --
+\section{When they ride}
+
+The biggest difference between the groups is the hour of the day
+(Figure~\ref{fig:hour}). On weekdays, member trips have a sharp peak at
+8:00 in the morning. In fact, 19\% of member weekday trips start between
+7:00 and 10:00. For casual riders the morning peak is about half as high.
+Only 11\% of their weekday trips start in those hours. Instead, casual trips
+rise slowly through the middle of the day. Both groups then peak together in
+the evening, at 17:00 and 18:00. The member curve has two peaks, one before
+work and one after. This is what commuting looks like. The casual curve
+looks like trips that fit around other plans.
+% source: data/processed/hourly.csv
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_hour_of_day.pdf}
+  \caption{Share of each group's daily trips that start in each hour, on
+  weekdays and at weekends (all four months). On weekdays members have a sharp
+  peak at 8:00 that casual riders do not have. Casual riders ride more in the
+  middle of the day. At weekends the two curves are almost the same.}
+  \label{fig:hour}
+\end{figure}
+
+The weekend panel of Figure~\ref{fig:hour} tells a different story. At
+weekends, members ride at almost the same times as casual riders. Both
+groups ride most from late morning to early evening. So members are not
+commuters all the time. They commute on weekdays, and at weekends they ride
+for fun like everyone else.
+
+At weekends the groups differ in how much they ride, not when.
+Figure~\ref{fig:heat} shows a whole week for each group. Member trips form
+two dark stripes from Monday to Friday, at the two commute times. Saturday
+and Sunday are lighter. For casual riders the darkest part is Saturday and
+Sunday afternoon. On an average weekend day, members make 31\% fewer trips
+than on a weekday. Casual riders make 18\% more. Weekends hold 31\% of casual
+trips but only 21\% of member trips.
+% source: data/processed/daily.csv
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig3_week_heatmap.pdf}
+  \caption{Share of each group's weekly trips by hour and day of the week (all
+  four months). Member trips form two commute stripes from Monday to Friday.
+  Casual trips are busiest on weekend afternoons.}
+  \label{fig:heat}
+\end{figure}
+
+% -------------------------------------------------------------- how long --
+\section{How long they ride}
+
+Casual riders take longer trips (Figure~\ref{fig:duration}). The middle trip,
+or median, lasts 8 minutes for members and 12 minutes for casual riders.
+Most member trips last between 4 and 8 minutes. Casual trips are more spread
+out. Of these, 14\% last 30 minutes or more. For members it is only 5\%. The
+gap is there in every month. In June, for example, the medians are 9.0 and
+13.4 minutes.
+% source: data/processed/duration_hist.csv, duration_stats.csv
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig4_duration_histogram.pdf}
+  \caption{How long trips last, in bins of one minute, as a share of each
+  group's trips (all four months, trips up to 60 minutes shown). Most member
+  trips last 4 to 8 minutes. Casual trips are longer, and 14\% of them last
+  30 minutes or more. For members it is 5\%.}
+  \label{fig:duration}
+\end{figure}
+
+Maybe casual riders take longer simply because they go further. To check
+this, we measured the direct distance between the start and end stations.
+In June the median distance was 1.55~km for members and 1.78~km for casual
+riders. That is only 15\% further. But the median trip took 48\% longer. So
+casual riders go a little further and take a lot more time. This fits slow
+riding, or riding that does not go straight from one place to another.
+Members take short and direct trips, like a commuter would.
+
+% ----------------------------------------------------------------- where --
+\section{Where they ride}
+
+Figure~\ref{fig:map} shows where each group starts its trips in June. Across
+the whole city the two maps look alike. Both groups ride mostly in Manhattan
+below Central Park. Both also have a smaller cluster in north Brooklyn,
+around Williamsburg. Casual trips are not much more bunched together than
+member trips. For each group, half of all trips start at about 330 of the
+2,280 stations. So casual riders do not use a different part of the system.
+% source: data/processed/stations.csv
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig5_station_map.pdf}
+  \caption{Start stations in June 2026. The size of each circle shows that
+  station's share of the group's trips. Both groups ride mostly in Manhattan.
+  Casual riders have a few very large circles at Central Park South and on
+  the Hudson waterfront. Member trips are spread more evenly across Midtown,
+  Chelsea and the East Village.}
+  \label{fig:map}
+\end{figure}
+
+The real difference is which stations they like best. The biggest casual
+circles are on the south edge of Central Park and along the Hudson River.
+Figure~\ref{fig:top} gives their names. The casual top ten starts with two
+stations on Central Park South. Each one has about 0.7\% of all casual
+trips. Next come stations on the Hudson waterfront, near the piers and the
+High Line. These are 12~Ave \& W~40~St, 10~Ave \& W~14~St and Pier~61. The
+list ends with four more stations along the park. The member top ten is
+flatter, with each station between 0.27\% and 0.37\%. These are busy
+neighbourhood and transit stations, such as W~21~St \& 6~Ave, Cooper Square
+and 9~Ave \& W~33~St near Penn Station. The park stations show the
+difference most clearly. Casual riders made 20\% of all trips in June. But at
+the Central Park South stations they made about half of the trips.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig6_top_stations.pdf}
+  \caption{The ten busiest start stations for each group in June 2026. Park
+  and waterfront stations lead the casual list, and the top stations hold a
+  bigger share. The member list is flatter and is made up of neighbourhood
+  and transit stations.}
+  \label{fig:top}
+\end{figure}
+
+% ----------------------------------------------------------- seasonality --
+\section{How the season changes use}
+
+Figure~\ref{fig:season} shows how daily trips vary in each month. The scale
+is a log scale. On this scale, the same height means the same ratio. The
+casual boxes climb more steeply, so casual use grows much more in the warm
+months. The middle day in June had 6.5 times as many casual trips as the
+middle day in January. For members it was only 3.1 times as many. Members
+keep riding in winter because their trips are part of a routine. Casual
+riding depends much more on the weather and the time of year. September
+looks a lot like June for both groups.
+% source: data/processed/daily.csv
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig7_daily_by_season.pdf}
+  \caption{Trips per day in each month, with one box per group. The log scale
+  means the same height shows the same ratio. The median day for casual
+  riders grows 6.5 times from January to June. For members it grows 3.1
+  times. The very low January days are all in the last week of the month.}
+  \label{fig:season}
+\end{figure}
+
+In January the lower whiskers are very long. This comes from a sudden drop
+in the last week of the month. On 25 January there were only 2,744 member
+trips and 306 casual trips. On a normal January day there were about 47,000
+and 5,300. Use stayed low until the end of the month. A drop this sudden and
+this large suggests very bad winter weather. However, our data has no
+weather information, so we cannot be sure of the cause.
+
+% ----------------------------------------------------------- conclusions --
+\section{Conclusions}
+
+Our idea at the start was that people use Citi Bike in two ways. The data
+supports this on weekdays. But the full picture is not that simple.
+
+\textbf{When.} On weekdays members ride like commuters. They have a morning
+peak at 8:00 that casual riders do not have (Figures~\ref{fig:hour} and
+\ref{fig:heat}). At weekends the two groups ride at the same times of day.
+The difference is that casual riders ride more at weekends, and members ride
+less.
+
+\textbf{How long.} Casual trips are longer. The median is 12 minutes,
+against 8 for members. Casual trips are also three times as likely to last
+30 minutes or more (Figure~\ref{fig:duration}). They go only a little
+further, so the extra time points to slow riding for fun.
+
+\textbf{Where.} Both groups ride in the same main areas of Manhattan and
+north Brooklyn. But casual riders prefer Central Park and the Hudson
+waterfront. At those stations they make about half of all trips
+(Figures~\ref{fig:map} and \ref{fig:top}).
+
+\textbf{Season.} Casual use grows much more than member use from winter to
+summer (Figures~\ref{fig:month} and \ref{fig:season}). As a result, the
+casual share of the system more than doubles in the warm months.
+
+Putting this together, the commute pattern belongs to the working week, not
+to the type of rider. On weekdays, members and casual riders really do use
+Citi Bike in different ways. At weekends and in summer the two groups act
+much more alike. Then the system becomes more of a leisure service for
+everyone.
+
+\textbf{Limitations.} We only used four months from one year. So we cannot
+say if these patterns stay the same every year. We did not add weather data.
+This means we can describe the effect of the season and the drop in January,
+but we cannot explain them. Also, ``member'' and ``casual'' describe the pass
+a person used, not the person. A commuter can buy a single ride, and a
+member can ride for fun. Finally, the direct distance between stations is
+shorter than the real route a rider takes.
+
+\end{document}

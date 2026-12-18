@@ -1,7 +1,7 @@
 % COMP6934 Final Report, Team 20
 % Build from this folder:  latexmk -pdf main.tex
-% Figures are read from ../figures/ (made by code/02_make_figures.py).
-% Numbers in the text come from data/processed/ (see the % source: comments).
+% Figures are read from ../figures/ (made by code/citibike_analysis.ipynb).
+% Numbers in the text come from code/citibike_analysis.ipynb (see the % source: comments).
 
 \documentclass[12pt]{article}
 \usepackage[letterpaper, margin=1in]{geometry}
@@ -90,7 +90,7 @@ In total we removed 28,763 trips, which is 0.18\% of the data. This left
 so our lower limit removed almost nothing. We also removed trips longer than
 180 minutes. Most of these are bikes that were not docked properly, not real
 rides. This step removed about 0.1\% of trips.
-% source: data/processed/cleaning_log.csv
+% source: notebook section 2, cleaning table
 
 \begin{table}[htbp]
   \centering
@@ -128,7 +128,7 @@ grows too, from 9\% to 20\%. So casual riders are a small group in winter
 but a large one in summer. This means a pattern we see in the whole system
 in summer may partly come from casual riders. For this reason, the rest of
 the report looks at the two groups separately.
-% source: data/processed/monthly_summary.csv
+% source: notebook, Figure 1 data and section 4
 
 \begin{figure}[htbp]
   \centering
@@ -151,7 +151,7 @@ rise slowly through the middle of the day. Both groups then peak together in
 the evening, at 17:00 and 18:00. The member curve has two peaks, one before
 work and one after. This is what commuting looks like. The casual curve
 looks like trips that fit around other plans.
-% source: data/processed/hourly.csv
+% source: notebook, Figure 2 data and section 4
 
 \begin{figure}[htbp]
   \centering
@@ -176,7 +176,7 @@ and Sunday are lighter. For casual riders the darkest part is Saturday and
 Sunday afternoon. On an average weekend day, members make 31\% fewer trips
 than on a weekday. Casual riders make 18\% more. Weekends hold 31\% of casual
 trips but only 21\% of member trips.
-% source: data/processed/daily.csv
+% source: notebook section 4, weekend versus weekday
 
 \begin{figure}[htbp]
   \centering
@@ -196,7 +196,7 @@ Most member trips last between 4 and 8 minutes. Casual trips are more spread
 out. Of these, 14\% last 30 minutes or more. For members it is only 5\%. The
 gap is there in every month. In June, for example, the medians are 9.0 and
 13.4 minutes.
-% source: data/processed/duration_hist.csv, duration_stats.csv
+% source: notebook, Figure 4 data and section 4
 
 \begin{figure}[htbp]
   \centering
@@ -225,7 +225,7 @@ below Central Park. Both also have a smaller cluster in north Brooklyn,
 around Williamsburg. Casual trips are not much more bunched together than
 member trips. For each group, half of all trips start at about 330 of the
 2,280 stations. So casual riders do not use a different part of the system.
-% source: data/processed/stations.csv
+% source: notebook, Figures 5 and 6 data and section 4
 
 \begin{figure}[htbp]
   \centering
@@ -272,7 +272,7 @@ middle day in January. For members it was only 3.1 times as many. Members
 keep riding in winter because their trips are part of a routine. Casual
 riding depends much more on the weather and the time of year. September
 looks a lot like June for both groups.
-% source: data/processed/daily.csv
+% source: notebook, Figure 7 data
 
 \begin{figure}[htbp]
   \centering
@@ -330,5 +330,14 @@ but we cannot explain them. Also, ``member'' and ``casual'' describe the pass
 a person used, not the person. A commuter can buy a single ride, and a
 member can ride for fun. Finally, the direct distance between stations is
 shorter than the real route a rider takes.
+
+\section*{Use of AI tools}
+
+We used Claude, an AI assistant made by Anthropic, in this project. Claude
+assisted in writing the Python code that cleans the data and makes the figures. It also
+helped in choosing the design of the figures and drafting
+the text of this report. We chose the dataset and the research questions in
+our proposal. All three team members are responsible for the content of this
+report.
 
 \end{document}

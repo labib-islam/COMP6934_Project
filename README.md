@@ -9,7 +9,7 @@ You need Python 3.11 or newer. From this folder, run:
 ```
 python3 -m venv .venv
 source .venv/bin/activate          # on Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r code/requirements.txt
 ```
 
 This creates a private Python environment in `.venv` and installs pandas,
@@ -31,17 +31,17 @@ Together they are about 2.5 GB. You do not need to unzip them.
 
 ## 3. Run the code
 
+All the code is in one notebook, `code/citibike_analysis.ipynb`. Open it and
+run all cells from top to bottom:
+
 ```
-python code/01_prepare_data.py     # about 1 minute, needs about 3 GB of memory
-python code/02_make_figures.py     # a few seconds
+jupyter notebook code/citibike_analysis.ipynb
 ```
 
-The first script cleans the trips and saves small summary tables in
-`data/processed/`. The second script reads those tables and saves every
-figure in `figures/`, as PDF and PNG.
-
-To make only some figures, give their numbers, for example
-`python code/02_make_figures.py 2 5`.
+It loads and cleans the raw data once (about 1 minute, about 3 GB of memory),
+then prepares the data for each figure and draws it. Each figure is shown
+under its code and saved in `figures/` as PDF and PNG. The last section
+prints the other numbers quoted in the report.
 
 ## 4. Build the report
 

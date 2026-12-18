@@ -9,3 +9,6 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 .venv/
+data.zip
+team20-project/
+team20-project.zip
